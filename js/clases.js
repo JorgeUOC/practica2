@@ -30,6 +30,100 @@ class Show {
      * @param {Object[]} [episodes] - Episodios tal como los devuelve la API.
      * @returns {Show}
      */
+
+     // El valor real de la valoración vive en un campo privado: si el setter
+  // escribiera en this.rating se llamaría a sí mismo indefinidamente.
+  // Se inicializa a null para que, si el constructor recibe un valor no válido,
+  // la serie quede "sin valorar" en lugar de undefined.
+  #rating = null;
+
+  /**
+   * Recibe un único objeto con los datos de la serie. Así, en la PRA2 bastará
+   * con adaptar la respuesta de la API a este formato para crear instancias.
+   *
+   * @param {Object}      data
+   * @param {number}      data.id          - Identificador único (entero positivo).
+   * @param {string}      data.name        - Título de la serie.
+   * @param {string}      data.summary     - Sinopsis en texto plano.
+   * @param {string}      data.premiered   - Fecha de estreno (aaaa-mm-dd).
+   * @param {string}      data.status      - Running, Ended o To Be Determined.
+   * @param {number|null} data.rating      - Valoración 0-10 o null.
+   * @param {string}      data.type        - Scripted, Reality, Documentary…
+   * @param {string[]}    data.genres      - Géneros.
+   * @param {Object|null} data.network     - Cadena { name, country } o null.
+   * @param {Object|null} data.webChannel  - Plataforma { name, country } o null.
+   * @param {string}      data.imageUrl    - URL de la imagen principal.
+   * @param {number}      data.weight      - Popularidad (mayor = más popular).
+   * @param {Object[]}    data.episodes    - Episodios ordenados por temporada y número.
+   */
+  constructor({
+    id,
+    name,
+    summary = '',
+    premiered = null,
+    status = 'To Be Determined',
+    rating = null,
+    type = '',
+    genres = [],
+    network = null,
+    webChannel = null,
+    imageUrl = '',
+    weight = 0,
+    episodes = [],
+  }) {
+    // Un constructor no puede "devolver null", así que ante datos básicos
+    // incorrectos avisamos y seguimos: el objeto se crea igualmente.
+    if (!isPositiveInteger(id)) {
+      console.warn(`Show: el id debe ser un número entero positivo. Recibido: ${JSON.stringify(id)}`);
+    }
+    if (!isNonEmptyString(name)) {
+      console.warn('Show: el nombre debe ser un texto no vacío.');
+    }
+    if (!Array.isArray(genres)) {
+      console.warn(`Show "${name}": genres no es un array; se inicializa vacío.`);
+    }
+    if (!Array.isArray(episodes)) {
+      console.warn(`Show "${name}": episodes no es un array; se inicializa vacío.`);
+    }
+
+    this.id = id;
+    this.name = name;
+    this.summary = summary;
+    this.premiered = premiered;
+    this.status = status;
+    this.rating = rating; // Pasa por el setter, así que también se valida aquí.
+    this.type = type;
+    this.genres = Array.isArray(genres) ? genres : [];
+    this.network = network;
+    this.webChannel = webChannel;
+    this.imageUrl = imageUrl;
+    this.weight = weight;
+    this.episodes = Array.isArray(episodes) ? episodes : [];
+  }
+
+  // ── Getters y setters ────────────────────────────────────────────────────
+
+  get rating() {
+    return this.#rating;
+  }
+
+  /** Solo se aceptan null (sin valorar) o números entre 0 y 10. */
+  set rating(newRating) {
+    if (!isValidRating(newRating)) {
+      console.warn(`Show "${this.name}": valoración no válida (${JSON.stringify(newRating)}); se mantiene ${this.#rating}.`);
+      return;
+    }
+    this.#rating = newRating;
+  }
+
+  /**
+   * Nombre de la cadena o plataforma de emisión. TVmaze usa network para la
+   * televisión tradicional y webChannel para las plataformas online; así el
+   * resto del código no tiene que distinguir entre ambos casos.
+   */
+  get platform() {
+    return this.network?.name ?? this.webChannel?.name ?? null;
+  }
     static fromApi(data, episodes = []) {
         //...
     }
