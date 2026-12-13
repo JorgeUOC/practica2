@@ -150,6 +150,41 @@ class Progress {
 
     /* Constructor, advance, reset y getter hasStarted (los de la PRA1) */
 
+      /**
+   * @param {number} showId - id de la serie a la que pertenece el progreso.
+   */
+  constructor(showId) {
+    this.showId = showId;
+    // 0 / 0 significa "sin empezar": ningún episodio real tiene temporada 0.
+    this.currentSeason = 0;
+    this.currentEpisode = 0;
+  }
+
+  /**
+   * Marca como último visto el episodio indicado.
+   *
+   * @param {number} season - Temporada (entero positivo).
+   * @param {number} number - Episodio dentro de la temporada (entero positivo).
+   * @returns {boolean} true si se ha actualizado el progreso.
+   */
+  advance(season, number) {
+    if (!isPositiveInteger(season) || !isPositiveInteger(number)) {
+      console.warn(`Progress.advance: temporada y episodio deben ser enteros positivos. Recibido: ${JSON.stringify(season)}, ${JSON.stringify(number)}`);
+      return false;
+    }
+    this.currentSeason = season;
+    this.currentEpisode = number;
+    return true;
+  }
+
+  reset() {
+    this.currentSeason = 0;
+    this.currentEpisode = 0;
+  }
+
+  get hasStarted() {
+    return this.currentSeason > 0;
+  }
 
     toJSON() {
         //...
