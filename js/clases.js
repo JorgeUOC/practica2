@@ -12,6 +12,24 @@
  * un método toJSON() y un método estático fromJSON(data).
  */
 
+
+/* =============================================================================
+   UTILIDADES COMPARTIDAS
+   ============================================================================= */
+
+// Milisegundos de un día UTC. En UTC todos los días duran exactamente 24 h,
+// cosa que no ocurre en hora local los días de cambio de hora.
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Number.isInteger ya devuelve false para cualquier valor que no sea un número,
+// así que no hace falta comprobar el tipo por separado.
+const isPositiveInteger = (value) => Number.isInteger(value) && value > 0;
+
+const isValidRating = (value) =>
+  value === null || (typeof value === 'number' && value >= 0 && value <= 10);
+
+const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== '';
+
 /* =====================================================
    CLASE SHOW
    Una serie con sus datos de catálogo.
