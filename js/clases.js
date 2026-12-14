@@ -30,6 +30,99 @@ const isValidRating = (value) =>
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== '';
 
+/**
+ * Elimina etiquetas HTML (<p>, <b>, <i>…) de un texto.
+ * Si recibe null o undefined, devuelve cadena vacía ''.
+ *
+ * @param {string|null} html
+ * @returns {string}
+ */
+
+function stripHtml(html) {
+  if (!html) return '';
+  return html.replace(/<[^>]*>/g, '').trim();
+}
+
+const daysUntil = (isoDate, today = new Date()) => {
+  const match = typeof isoDate === 'string' ? isoDate.match(ISO_DATE_PATTERN) : null;
+  if (match === null) {
+    return null;
+  }
+  if (!(today instanceof Date) || Number.isNaN(today.getTime())) {
+    console.warn('daysUntil: la fecha de referencia no es un Date válido.');
+    return null;
+  }
+
+  const [, year, month, day] = match.map(Number);
+  const targetTime = Date.UTC(year, month - 1, day);
+
+  const target = new Date(targetTime);
+  if (
+    target.getUTCFullYear() !== year ||
+    target.getUTCMonth() !== month - 1 ||
+    target.getUTCDate() !== day
+  ) {
+    console.warn(`daysUntil: "${isoDate}" no es una fecha real.`);
+    return null;
+  }
+
+  const todayTime = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return (targetTime - todayTime) / MS_PER_DAY;
+};
+
+/**
+ * Comprueba si un episodio ya se ha emitido en la fecha `today` usando daysUntil.
+ * Si `airdate` es null (fecha desconocida), se considera NO emitido.
+ *
+ * @param {Object} episode
+ * @param {Date}   [today=new Date()]
+ * @returns {boolean}
+ */
+function isEpisodeAired(episode, today = new Date()) {
+  if (!episode || !episode.airdate) return false;
+  const diff = daysUntil(episode.airdate, today);
+  return diff !== null && diff <= 0;
+}
+
+/**
+ * Comprueba si un episodio ya se ha emitido en la fecha `today` usando daysUntil.
+ * Si `airdate` es null (fecha desconocida), se considera NO emitido.
+ *
+ * @param {Object} episode
+ * @param {Date}   [today=new Date()]
+ * @returns {boolean}
+ */
+function isEpisodeAired(episode, today = new Date()) {
+  if (!episode || !episode.airdate) return false;
+  const diff = daysUntil(episode.airdate, today);
+  return diff !== null && diff <= 0;
+}
+
+/**
+ * Busca el siguiente episodio cronológico tras el progreso actual.
+ *
+ * @param {Show}     show
+ * @param {Progress} progress
+ * @returns {Object|null}
+ */
+function findNextEpisode(show, progress) {
+  if (!Array.isArray(show.episodes) || show.episodes.length === 0) {
+    return null;
+  }
+
+  for (const ep of show.episodes) {
+    if (
+      ep.season > progress.currentSeason ||
+      (ep.season === progress.currentSeason && ep.number > progress.currentEpisode)
+    ) {
+      return ep;
+    }
+  }
+  return null;
+}
+
+
+
 /* =====================================================
    CLASE SHOW
    Una serie con sus datos de catálogo.
@@ -142,22 +235,109 @@ class Show {
   get platform() {
     return this.network?.name ?? this.webChannel?.name ?? null;
   }
-    static fromApi(data, episodes = []) {
-        //...
-    }
+  
+  // ── Adaptación API y serialización ───────────────────────────────────────
+
+  /**
+   * Adapta una lista de episodios crudos de la API de TVmaze al formato limpio:
+   * { season, number, name, airdate, summary, runtime }.
+   *
+   * @param {Object[]} rawEpisodes
+   * @returns {Object[]}
+   */
+
+    static adaptEpisodesFromApi(rawEpisodes = []) {
+    if (!Array.isArray(rawEpisodes)) return [];
+
+    return rawEpisodes.map((ep) => ({
+      season: ep.season,
+      number: ep.number,
+      name: ep.name,
+      airdate: ep.airdate && ep.airdate.trim() !== '' ? ep.airdate : null,
+      summary: stripHtml(ep.summary),
+      runtime: ep.runtime ?? null,
+    }));
+  } 
+  
+    /**
+   * Crea un Show a partir de los datos de la API de TVmaze.
+   *
+   * @param {Object}   data       - Serie tal como la devuelve la API.
+   * @param {Object[]} [episodes] - Episodios tal como los devuelve la API.
+   * @returns {Show}
+   */
+
+  static fromApi(data, episodes = []) {
+  // Adaptar network y webChannel manteniendo solo { name, country } o null
+    const adaptChannel = (channel) => {
+    if (!channel) return null;
+    return {
+      name: channel.name,
+      country: channel.country? 
+        {
+          name: channel.country.name,
+          code: channel.country.code,
+          timezone: channel.country.timezone,
+        }
+      : null,
+  };
+};
+
+   /* // Adaptar la lista de episodios
+    const adaptedEpisodes = Array.isArray(episodes)
+      ? episodes.map((ep) => ({
+          ...ep,
+          // Si airdate es "" o falsy, se convierte en null
+          airdate: ep.airdate && ep.airdate.trim() !== '' ? ep.airdate : null,
+          // Limpiar etiquetas HTML del resumen del episodio
+          summary: stripHtml(ep.summary),
+        }))
+      : [];
+*/
+    // Construir el objeto limpio para pasárselo al constructor
+    return new Show({
+      id: data.id,
+      name: data.name,
+      summary: stripHtml(data.summary),
+      premiered: data.premiered || null,
+      status: data.status || 'To Be Determined',
+      rating: data.rating?.average ?? null,
+      type: data.type ?? '',
+      genres: Array.isArray(data.genres) ? data.genres : [],
+      network: adaptChannel(data.network),
+      webChannel: adaptChannel(data.webChannel),
+      imageUrl: data.image?.medium || DEFAULT_IMAGE,
+      weight: data.weight ?? 0,
+      episodes: Show.adaptEpisodesFromApi(episodes),
+    });
+  }
 
     /** Objeto plano con todos los datos que hay que guardar. */
     toJSON() {
-        //...
+      return {
+        id: this.id,
+        name: this.name,
+        summary: this.summary,
+        premiered: this.premiered,
+        status: this.status,
+        rating: this.#rating,
+        type: this.type,
+        genres: this.genres,
+        network: this.network,
+        webChannel: this.webChannel,
+        imageUrl: this.imageUrl,
+        weight: this.weight,
+      };
     }
 
     /** Crea un Show a partir del objeto que devuelve toJSON(). */
     static fromJSON(data) {
-        //...
+      return new Show(data);
     }
+}
 
     /* Añadid las funciones que consideréis necesarias */
-}
+
 
 
 /* =====================================================
@@ -204,16 +384,25 @@ class Progress {
     return this.currentSeason > 0;
   }
 
-    toJSON() {
-        //...
-    }
+  toJSON() {
+    return {
+      showId: this.showId,
+      currentSeason: this.currentSeason,
+      currentEpisode: this.currentEpisode,
+    };
+  }
 
-    static fromJSON(data) {
-        //...
+  static fromJSON(data) {
+    const progress = new Progress(data.showId);
+    if (isPositiveInteger(data.currentSeason) && isPositiveInteger(data.currentEpisode)) {
+      progress.advance(data.currentSeason, data.currentEpisode);
     }
+    return progress;
+  }
+}
 
     /* Añadid las funciones que consideréis necesarias */
-}
+
 
 
 /* =====================================================
@@ -240,18 +429,213 @@ class ShowList {
      * @param {Date}   [today=new Date()]
      * @returns {Object|null} El episodio marcado, o null.
      */
-    markWatchedUpTo(showId, season, number, today = new Date()) {
-        //...
+
+     // Array de pares { show, progress }. Es privado para que nadie pueda
+  // añadir elementos sin pasar por addShow y sus validaciones.
+  #entries = [];
+
+  /** Copia del array de pares: modificarla no altera la lista. */
+  get entries() {
+    return [...this.#entries];
+  }
+
+  /** Solo los objetos Show, para las funciones que trabajan con series. */
+  get shows() {
+    return this.#entries.map(({ show }) => show);
+  }
+
+  /**
+   * Busca el par { show, progress } de una serie.
+   * Lo usan varios métodos, así que evitamos repetir la búsqueda.
+   *
+   * @param {number} showId
+   * @returns {Object|undefined}
+   */
+  findEntry(showId) {
+    return this.#entries.find(({ show }) => show.id === showId);
+  }
+
+  /**
+   * Añade una serie creando su progreso inicial.
+   *
+   * @param {Show} show
+   * @returns {boolean} true si se ha añadido.
+   */
+  addShow(show) {
+    if (!(show instanceof Show)) {
+      console.warn('addShow: solo se pueden añadir objetos de la clase Show.');
+      return false;
     }
+    if (this.findEntry(show.id) !== undefined) {
+      console.warn(`addShow: "${show.name}" ya está en la lista.`);
+      return false;
+    }
+    this.#entries.push({ show, progress: new Progress(show.id) });
+    return true;
+  }
+
+  /**
+   * @param {number} showId
+   * @returns {boolean} true si se ha eliminado.
+   */
+  removeShow(showId) {
+    const previousLength = this.#entries.length;
+    this.#entries = this.#entries.filter(({ show }) => show.id !== showId);
+
+    // Si la longitud no cambia es que no había ninguna serie con ese id.
+    if (this.#entries.length === previousLength) {
+      console.warn(`removeShow: no hay ninguna serie con id ${showId}.`);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * @param {number} showId
+   * @returns {boolean} true si se ha reiniciado.
+   */
+  resetProgress(showId) {
+    const entry = this.findEntry(showId);
+    if (entry === undefined) {
+      console.warn(`resetProgress: no hay ninguna serie con id ${showId}.`);
+      return false;
+    }
+    entry.progress.reset();
+    return true;
+  }
+
+  showList() {
+    if (this.#entries.length === 0) {
+      console.log('  La lista está vacía.');
+      return;
+    }
+    this.#entries.forEach(({ show, progress }, index) => {
+      const rating = show.rating ?? 'Sin valorar';
+      const status = progress.hasStarted
+        ? `T${progress.currentSeason}E${progress.currentEpisode}`
+        : 'Sin empezar';
+      console.log(`  ${index + 1}. ${show.name} | ${show.type} | ${rating} | ${status}`);
+    });
+  }
+
+  /* ===========================================================================
+     ETAPA 4 — Funciones flecha dentro de ShowList (2 puntos)
+     Al ser arrow functions, `this` queda ligado a la instancia aunque el
+     método se pase como callback (por ejemplo, a un evento en la PRA2).
+     =========================================================================== */
+
+  /**
+   * @param {...Show} shows
+   * @returns {number} Número de series añadidas realmente.
+   */
+  addMultipleShows = (...shows) =>
+    // Reutilizamos addShow para no duplicar las validaciones.
+    shows.reduce((added, show) => (this.addShow(show) ? added + 1 : added), 0);
+
+  /**
+   * @param {number} minRating - Mínimo (incluido), entre 0 y 10.
+   * @param {number} maxRating - Máximo (incluido), entre 0 y 10.
+   * @returns {Object[]} Pares { show, progress } dentro del rango.
+   */
+  getShowsByRatingRange = (minRating, maxRating) => {
+    // isValidRating acepta null, pero aquí un límite null no tiene sentido.
+    if (minRating === null || maxRating === null
+      || !isValidRating(minRating) || !isValidRating(maxRating)) {
+      console.warn('getShowsByRatingRange: los límites deben ser números entre 0 y 10.');
+      return [];
+    }
+    if (minRating > maxRating) {
+      console.warn(`getShowsByRatingRange: el mínimo (${minRating}) es mayor que el máximo (${maxRating}).`);
+      return [];
+    }
+    return this.#entries.filter(({ show: { rating } }) =>
+      rating !== null && rating >= minRating && rating <= maxRating);
+  };
+
+  /**
+   * @returns {Object[]} Copia de los pares ordenada por weight descendente.
+   */
+  sortShowsByPopularity = () =>
+    // sort modifica el array sobre el que se llama; ordenamos una copia
+    // para no alterar el orden de la lista original.
+    [...this.#entries].sort((a, b) => b.show.weight - a.show.weight);
+
+  /* ===========================================================================
+     ETAPA 5.2 — markEpisodeWatched (forma parte de la etapa 5)
+     =========================================================================== */
+
+  /**
+   * Avanza el progreso de una serie hasta su siguiente episodio.
+   *
+   * @param {number} showId
+   * @returns {Object|null} El episodio marcado como visto, o null.
+   */
+  markEpisodeWatched(showId, today=new Date()) {
+    const entry = this.findEntry(showId);
+    if (entry === undefined) {
+      console.warn(`markEpisodeWatched: no hay ninguna serie con id ${showId}.`);
+      return null;
+    }
+
+    const nextEpisode = findNextEpisode(entry.show, entry.progress);
+    if (nextEpisode === null) {
+      console.warn(`markEpisodeWatched: ya has visto todos los episodios de "${entry.show.name}".`);
+      return null;
+    }
+    if (!isEpisodeAired(nextEpisode, today)) {
+      console.warn(`markEpisodeWatched: el episodio T${nextEpisode.season}E${nextEpisode.number} de "${entry.show.name}" todavía no se ha emitido.`);
+    return null;
+    }
+
+    entry.progress.advance(nextEpisode.season, nextEpisode.number);
+    return nextEpisode;
+  }
+  
+  /**
+• Marca como vistos todos los episodios hasta el indicado, incluido
+• (botón "Visto hasta aquí" del detalle).
+• @param {number} showId
+• @param {number} season
+• @param {number} number
+• @param {Date}   [today=new Date()]
+• @returns {Object|null} El episodio marcado, o null.
+*/
+  markWatchedUpTo(showId, season, number, today = new Date()) {
+    const entry = this.findEntry(showId);
+    if (entry === undefined) {
+      console.warn(`markWatchedUpTo: no hay ninguna serie con id ${showId}.`);
+      return null;
+    }
+    const targetEpisode = entry.show.episodes.find(
+      (ep) => ep.season === season && ep.number === number
+    );
+    if (!targetEpisode) {
+      console.warn(`markWatchedUpTo: no existe el episodio T${season}E${number} en "${entry.show.name}".`);
+      return null;
+    }
+    const isAlreadyWatched =
+      season < entry.progress.currentSeason ||
+      (season === entry.progress.currentSeason && number <= entry.progress.currentEpisode);
+    if (isAlreadyWatched) {
+      console.warn(`markWatchedUpTo: el episodio T${season}E${number} de "${entry.show.name}" ya está visto.`);
+      return null;
+    }
+    if (!isEpisodeAired(targetEpisode, today)) {
+      console.warn(`markWatchedUpTo: el episodio T${season}E${number} de "${entry.show.name}" todavía no se ha emitido.`);
+      return null;
+    }
+    entry.progress.advance(season, number);
+    return targetEpisode;
+  }
 
 
     /**
      * Objeto plano para guardar la lista. No incluye los datos de las series:
      * solo, para cada serie seguida, su id y su progreso.
      */
-    toJSON() {
-        //...
-    }
+  toJSON() {
+    return this.#entries.map(({ progress }) => progress.toJSON());
+  }
 
     /**
      * Reconstruye la lista a partir del objeto que devuelve toJSON().
@@ -261,12 +645,24 @@ class ShowList {
      *                                 el objeto Show correspondiente.
      * @returns {ShowList}
      */
-    static fromJSON(data, getShowById) {
-        //...
+  static fromJSON(data, getShowById) {
+    const showList = new ShowList();
+    if (!Array.isArray(data)) return showList;
+    for (const item of data) {
+      const show = typeof getShowById === 'function' ? getShowById(item.showId) : null;
+      if (show instanceof Show) {
+        const progress = Progress.fromJSON(item);
+        showList.addShow(show, progress);
+      } else {
+        console.warn(`ShowList.fromJSON: no se encontró la serie con id ${item.showId} en el catálogo.`);
+      }
     }
+    return showList;
+  }
+}
 
     /* Añadid las funciones que consideréis necesarias */
-}
+
 
 
 /* =====================================================
@@ -277,23 +673,73 @@ class User {
     // Datos del formulario de registro: name, surname, address, city,
     // postalCode, email, username y password.
     // Lista de seguimiento: following (objeto ShowList).
+  /*
+    @param {Object}   data
+    @param {string}   data.name   
+    @param {string}   data.surname
+    @param {string}   data.address
+    @param {string}   data.city
+    @param {string}   data.postalCode
+    @param {string}   data.email
+    @param {string}   data.username
+    @param {string}   data.password
+    @param {ShowList} [data.following]
+  */
+
 
     /* Constructor */
+  constructor({
+    name = '',
+    surname = '',
+    address = '',
+    city = '',
+    postalCode = '',
+    email = '',
+    username,
+    password,
+    following = null,
+  }) 
+  {
+    this.name = name;
+    this.surname = surname;
+    this.address = address;this.city = city;
+    this.postalCode = postalCode;this.email = email;
+    this.username = username;
+    this.password = password;
+    this.following = following instanceof ShowList ? following : new ShowList();
+  }
 
+  /**
+    Devuelve un objeto plano listo para serializar en STORAGE_KEYS.users.
+  */
 
-    toJSON() {
-        //...
-    }
+  toJSON() {
+    return {
+      name: this.name,
+      surname: this.surname,
+      address: this.address,
+      city: this.city,
+      postalCode: this.postalCode,
+      email: this.email,
+      username: this.username,
+      password: this.password,
+      following: this.following.toJSON(),
+    };
+  }
 
     /**
      * @param {Object}   data
      * @param {Function} getShowById - Se pasa a ShowList.fromJSON.
      * @returns {User}
      */
-    static fromJSON(data, getShowById) {
-        //...
-    }
+  static fromJSON(data, getShowById) {
+    return new User({
+      ...data,
+      following: ShowList.fromJSON(data.following, getShowById),
+    });
+  }  
+}
 
     /* Añadid las funciones que consideréis necesarias
        (por ejemplo, para guardar el usuario en localStorage o recuperarlo) */
-}
+
