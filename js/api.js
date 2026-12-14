@@ -64,7 +64,28 @@ async function fetchWithRetry(url, retriesLeft = API_MAX_RETRIES) {
  * @returns {Promise<Show[]>}
  */
 async function loadCatalog() {
-    //...
+    const cachedRaw = localStorage.getItem(STORAGE_KEYS.catalog);
+
+  if (cachedRaw) {
+    try {
+      const parsedList = JSON.parse(cachedRaw);
+      if (Array.isArray(parsedList)) {
+        return parsedList.map((item) => Show.fromJSON(item));
+      }
+    } catch (error) {
+        console.warn('Catálogo en localStorage inválido, se vuelve a descargar.', error);
+    }
+  }
+
+  const rawShows = await fetchWithRetry(`${API_BASE}/shows?page=${CATALOG_PAGE}`);
+
+  const shows = rawShows
+    .slice(0, CATALOG_SIZE)
+    .map((rawShow) => Show.fromApi(rawShow));
+
+  localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(shows));
+
+  return shows;
 }
 
 
@@ -87,8 +108,116 @@ async function loadCatalog() {
  * @returns {Promise<Object[]>}
  */
 async function loadEpisodes(show) {
-    //...
+    if (!(show instanceof Show)) {
+        console.warn('loadEpisodes: se esperaba un objeto de la clase Show.');
+        return [];
+    }
+
+    const cache = getEpisodesCache();
+    const cachedEntry = cache[show.id];
+    const maxAgeMs = EPISODES_MAX_AGE_HOURS * 60 * 60 * 1000;
+
+    if (cachedEntry) {
+        const isExpired =
+        show.status === 'Running' &&
+        Date.now() - cachedEntry.fetchedAt > maxAgeMs;
+
+        if (!isExpired) {
+            return cachedEntry.episodes;
+        }
+    }
+
+    const rawEpisodes = await fetchWithRetry(`${API_BASE}/shows/${show.id}/episodes`);
+    const adaptedEpisodes = Show.adaptEpisodesFromApi(rawEpisodes);
+
+    if (isShowFollowedByAnyUser(show.id)) {
+        cache[show.id] = {
+            fetchedAt: Date.now(),
+            episodes: adaptedEpisodes,
+        };
+        saveEpisodesCache(cache);
+    }
+
+  return adaptedEpisodes;
 }
 
 /* Añadid las funciones que consideréis necesarias
    (por ejemplo, para leer y escribir la caché en localStorage) */
+
+/* =====================================================
+   FUNCIONES AUXILIARES DE CACHÉ Y SEGUIMIENTO
+===================================================== */
+
+/**
+ * Comprueba si al menos un usuario registrado sigue la serie indicada.
+ *
+ * @param {number} showId
+ * @returns {boolean}
+ */
+
+function isShowFollowedByAnyUser(showId) {
+    const rawUsers = localStorage.getItem(STORAGE_KEYS.users);
+    if (!rawUsers) return false;
+
+    try {
+        const parsed = JSON.parse(rawUsers);
+        const userList = Array.isArray(parsed) ? parsed : Object.values(parsed);
+
+        return userList.some((user) =>
+        Array.isArray(user.following) &&
+        user.following.some((entry) => entry.showId === showId)
+        );
+    } catch (error) {
+        console.warn('Error al leer usuarios de localStorage:', error);
+        return false;
+    }
+}
+
+/**
+ * Lee el objeto de caché de episodios de localStorage.
+ * Formato: { [showId]: { fetchedAt: number, episodes: Object[] } }
+ *
+ * @returns {Object}
+ */
+
+function getEpisodesCache() {
+    const raw = localStorage.getItem(STORAGE_KEYS.episodes);
+    if (!raw) return {};
+
+    try {
+        return JSON.parse(raw);
+    } catch (error) {
+        console.warn('Error al parsear la caché de episodios:', error);
+        return {};
+    }
+}
+
+/**
+ * Guarda el objeto de caché de episodios en localStorage.
+ *
+ * @param {Object} cache
+ */
+function saveEpisodesCache(cache) {
+    localStorage.setItem(STORAGE_KEYS.episodes, JSON.stringify(cache));
+}
+
+/**
+ * Elimina de localStorage los episodios de series que ya no sigue ningún usuario.
+ * Debe llamarse cada vez que un usuario deje de seguir una serie.
+ */
+function cleanOrphanedEpisodes() {
+    const cache = getEpisodesCache();
+    let modified = false;
+
+    Object.keys(cache).forEach((showIdStr) => {
+        const showId = Number(showIdStr);
+        if (!isShowFollowedByAnyUser(showId)) {
+            delete cache[showIdStr];
+            modified = true;
+        }
+    });
+
+    if (modified) {
+        saveEpisodesCache(cache);
+    }
+}

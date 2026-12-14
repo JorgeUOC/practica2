@@ -59,6 +59,7 @@ function findEpisodeByNumber(episodes, season, number, index = 0) {
 function daysUntil(isoDate, today = new Date()) {
   const match = typeof isoDate === 'string' ? isoDate.match(ISO_DATE_PATTERN) : null;
   if (match === null) {
+    console.warn(`daysUntil: "${isoDate}" no tiene el formato aaaa-mm-dd.`);
     return null;
   }
   if (!(today instanceof Date) || Number.isNaN(today.getTime())) {

@@ -537,8 +537,11 @@ class ShowList {
      */
   static fromJSON(data, getShowById) {
     const showList = new ShowList();
-    if (!Array.isArray(data)) return showList;
-    for (const item of data) {
+    if (!Array.isArray(data)) {
+      console.warn('ShowList.fromJSON: se esperaba un array de datos.');
+      return showList;
+    }
+    data.forEach((item) => {
       const show = typeof getShowById === 'function' ? getShowById(item.showId) : null;
       if (show instanceof Show) {
         const progress = Progress.fromJSON(item);
@@ -546,7 +549,7 @@ class ShowList {
       } else {
         console.warn(`ShowList.fromJSON: no se encontró la serie con id ${item.showId} en el catálogo.`);
       }
-    }
+    });
     return showList;
   }
 }
