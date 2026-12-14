@@ -127,8 +127,11 @@ function getNextPendingEpisode(show, progress) {
  * @returns {boolean}
  */
 function isEpisodeAired(episode, today = new Date()) {
-    //...
+      if (!episode || !episode.airdate) return false;
+  const diff = daysUntil(episode.airdate, today);
+  return diff !== null && diff <= 0;
 }
+
 
 /**
  * Convierte un texto HTML (como el summary de la API) en texto plano.
@@ -138,7 +141,9 @@ function isEpisodeAired(episode, today = new Date()) {
  * @returns {string}
  */
 function stripHtml(html) {
-    //...
+    if (!html || typeof html !== 'string') return '';
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return (doc.body.textContent || '').trim();
 }
 
 /**
@@ -149,7 +154,19 @@ function stripHtml(html) {
  * @returns {string}
  */
 function formatRelative(days) {
-    //...
+    if (days === null || Number.isNaN(days)) {
+        return 'Fecha por confirmar';
+    }
+    if (days < 0) {
+        return 'Ya emitido';
+    }
+    if (days === 0) {
+        return 'Hoy';
+    }
+    if (days === 1) {
+        return 'Mañana';
+    }
+    return `En ${days} días`;
 }
 
 /**
@@ -163,7 +180,102 @@ function formatRelative(days) {
  * @returns {Object[]}
  */
 function sortByNextAiring(showList, today = new Date()) {
-    //...
+    const entries = showList instanceof ShowList ? showList.entries : [...showList];
+
+    return entries.sort((a, b) => {
+        const nextA = getNextPendingEpisode(a.show, a.progress);
+        const nextB = getNextPendingEpisode(b.show, b.progress);
+
+        const daysA = nextA?.airdate ? daysUntil(nextA.airdate, today) : null;
+        const daysB = nextB?.airdate ? daysUntil(nextB.airdate, today) : null;
+
+        if (daysA === null && daysB === null) return 0;
+        if (daysA === null) return 1;
+        if (daysB === null) return -1;
+
+        return daysA - daysB;
+    });
 }
 
 /* Añadid las funciones que consideréis necesarias */
+
+/**
+ * Muestra la información principal de una serie y devuelve una copia
+ * con el campo following: true.
+ *
+ * @param {Show} show
+ * @returns {Object|null}
+ */
+const getShowInfo = (show) => {
+  if (!(show instanceof Show)) {
+    console.warn('getShowInfo: se esperaba un objeto de la clase Show.');
+    return null;
+  }
+
+  const {
+    name,
+    type,
+    rating,
+    genres: [firstGenre = 'Sin género'] = [],
+    network,
+    webChannel,
+  } = show;
+
+  // Los valores por defecto del destructuring solo se aplican con undefined,
+  // no con null. Por eso sustituimos null por {} antes de desestructurar:
+  // si no, `const { name } = null` lanzaría un error.
+  const { name: platformName = 'Desconocida' } = network ?? webChannel ?? {};
+
+  console.log(`  Título:     ${name}`);
+  console.log(`  Tipo:       ${type}`);
+  console.log(`  Valoración: ${rating ?? 'Sin valorar'}`);
+  console.log(`  Género:     ${firstGenre}`);
+  console.log(`  Plataforma: ${platformName}`);
+
+  // El spread solo copia las propiedades propias y públicas: el campo privado
+  // #rating y los getters de la clase no se copian. Añadimos rating a mano
+  // para que la copia conserve la valoración.
+  // Es una copia superficial: los arrays (genres, episodes) se comparten con
+  // el original, cosa aceptable porque aquí no los modificamos.
+  return { ...show, rating, following: true };
+};
+
+/**
+ * Resumen de las series de una cadena o plataforma.
+ *
+ * Flujo:
+ *   1. filter → series de la plataforma (usando el getter platform).
+ *   2. map    → títulos.
+ *   3. reduce → valoración media, ignorando las series sin valorar.
+ *
+ * @param {Show[]} shows
+ * @param {string} platformName
+ * @returns {{platform: string, count: number, shows: string[], averageRating: number|null}|null}
+ */
+const getShowsByPlatform = (shows, platformName) => {
+  if (!Array.isArray(shows) || !isNonEmptyString(platformName)) {
+    console.warn('getShowsByPlatform: se esperaba un array de series y un nombre de plataforma.');
+    return null;
+  }
+
+  // Comparamos sin distinguir mayúsculas para que "hbo" encuentre "HBO".
+  const searchedName = platformName.toLowerCase();
+  const platformShows = shows.filter(({ platform }) => platform?.toLowerCase() === searchedName);
+
+  const ratings = platformShows
+    .map(({ rating }) => rating)
+    .filter((rating) => rating !== null);
+
+  // Si ninguna serie tiene valoración, la media no existe (y dividiríamos entre 0).
+  const averageRating = ratings.length > 0
+    ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+    : null;
+
+  return {
+    platform: platformName,
+    count: platformShows.length,
+    shows: platformShows.map(({ name }) => name),
+    // Redondeamos a 2 decimales para evitar resultados como 8.799999999.
+    averageRating: averageRating === null ? null : Math.round(averageRating * 100) / 100,
+  };
+};
