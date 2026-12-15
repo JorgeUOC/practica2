@@ -212,7 +212,83 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    BOTONES Y FORMULARIOS
    .btn-primary, .btn-secondary, .btn-danger, input, select
 ===================================================== */
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-clear-filters,
+.btn-load-more,
+.btn-back,
+.btn-follow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition);
+}
 
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.btn-secondary {
+    background: var(--bg-soft);
+    color: var(--text);
+    border-color: var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+    background: #e5e5e2;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #fff;
+}
+.btn-danger:hover:not(:disabled) {
+    background: #a82522;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="search"],
+input[type="email"],
+select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 0.95rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+input.input-error,
+select.input-error {
+    border-color: var(--danger);
+}
 
 /* =====================================================
    PÁGINAS DE AUTENTICACIÓN (login / registro)
@@ -220,7 +296,106 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    .auth-logo, .auth-subtitle, .auth-form, .form-group, .field-error,
    .auth-buttons
 ===================================================== */
+.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: var(--bg-soft);
+}
 
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.auth-container--wide {
+    max-width: 680px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 1.6rem;
+}
+
+.auth-header h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.auth-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 4px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-container--wide .auth-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 20px;
+}
+
+.auth-container--wide .auth-buttons {
+    grid-column: 1 / -1;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.form-group label i {
+    color: var(--primary);
+    margin-right: 4px;
+}
+
+.field-error {
+    min-height: 1.1em;
+    font-size: 0.82rem;
+    color: var(--danger);
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.auth-buttons button {
+    flex: 1;
+}
 
 /* =====================================================
    ÍNDICE DE SERIES: DISPOSICIÓN
@@ -228,7 +403,25 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    (sugerencia: como en TVmaze, series a la izquierda y filtros en una
    columna lateral a la derecha)
 ===================================================== */
+.series-page {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    grid-template-areas:
+        "title title"
+        "sort sidebar"
+        "grid sidebar"
+        "more sidebar";
+    gap: 20px 28px;
+    align-items: start;
+}
 
+.page-title {
+    grid-area: title;
+    font-size: 2rem;
+    color: var(--text);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 8px;
+}
 
 /* =====================================================
    ÍNDICE DE SERIES: FILTROS Y ORDENACIÓN
@@ -236,14 +429,227 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    .filter-item--search,
    .btn-clear-filters, .result-count, .sort-bar, .sort-bar-label
 ===================================================== */
+.filter-section {
+    grid-area: sidebar;
+    padding: 20px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--navbar-h) + 20px);
+}
 
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.section-title i {
+    color: var(--primary);
+    margin-right: 6px;
+}
+
+.filter-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-item label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.filter-item label i {
+    color: var(--primary);
+    margin-right: 4px;
+}
+
+.btn-clear-filters {
+    width: 100%;
+    margin-top: 4px;
+    background: var(--bg-card);
+    color: var(--text);
+    border-color: var(--border);
+}
+.btn-clear-filters:hover {
+    background: #e9e9e7;
+}
+
+.result-count {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.sort-bar {
+    grid-area: sort;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.sort-bar-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sort-bar select {
+    max-width: 260px;
+}
 
 /* =====================================================
    ÍNDICE DE SERIES: TARJETAS Y PAGINACIÓN
    .shows-grid, .load-more-wrap, .btn-load-more
    (y las clases que uséis para las tarjetas que genera series.js)
 ===================================================== */
+.shows-grid {
+    grid-area: grid;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
 
+.show-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.show-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.show-card-poster-link {
+    display: block;
+    aspect-ratio: 210 / 295;
+    background: var(--bg-soft);
+    overflow: hidden;
+}
+
+.show-card-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.show-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 12px;
+    gap: 8px;
+}
+
+.show-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.show-card-title a {
+    color: var(--text);
+}
+.show-card-title a:hover {
+    color: var(--primary);
+}
+
+.show-card-genres {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.show-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--bg-soft);
+    font-size: 0.84rem;
+}
+
+.show-card-rating {
+    font-weight: 600;
+    color: var(--text);
+}
+.show-card-rating i {
+    color: var(--warning);
+}
+
+.show-card-status {
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.btn-follow {
+    width: 100%;
+    margin-top: 6px;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+}
+.btn-follow:hover {
+    background: var(--primary-dark);
+}
+
+.btn-follow.is-following {
+    background: var(--bg-soft);
+    color: var(--primary-dark);
+    border-color: var(--primary);
+}
+.btn-follow.is-following:hover {
+    background: #fdecea;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.load-more-wrap {
+    grid-area: more;
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.btn-load-more {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 28px;
+}
+.btn-load-more:hover:not(:disabled) {
+    background: var(--primary-dark);
+}
 
 /* =====================================================
    MIS SERIES
@@ -251,7 +657,135 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    .empty-message
    (y las clases de los elementos que genera misseries.js)
 ===================================================== */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary);
+}
 
+.page-header h1 {
+    font-size: 1.9rem;
+    color: var(--text);
+}
+
+.page-header h1 i {
+    color: var(--primary);
+    margin-right: 8px;
+}
+
+.update-status {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.empty-message {
+    grid-column: 1 / -1;
+    padding: 36px 20px;
+    text-align: center;
+    background: var(--bg-soft);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.following-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.following-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.following-item:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow);
+}
+
+.following-poster-link {
+    flex-shrink: 0;
+    width: 72px;
+    height: 100px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-soft);
+}
+
+.following-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.following-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.following-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.following-title a {
+    color: var(--text);
+}
+.following-title a:hover {
+    color: var(--primary);
+}
+
+.following-next {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+}
+
+.following-next.is-up-to-date {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.following-countdown {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 50px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.following-countdown.is-aired {
+    background: #fef5e7;
+    color: #9c640c;
+}
+
+.following-actions {
+    flex-shrink: 0;
+}
 
 /* =====================================================
    DETALLE
@@ -263,8 +797,301 @@ header { position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
    episodios bloqueados por el modo anti-spoiler y el botón
    "Visto hasta aquí")
 ===================================================== */
+.back-bar {
+    margin-bottom: 18px;
+}
 
+.btn-back {
+    background: var(--bg-soft);
+    color: var(--text);
+    border-color: var(--border);
+}
+.btn-back:hover {
+    background: #e5e5e2;
+}
+
+.detail-container {
+    display: flex;
+    gap: 28px;
+    padding: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    margin-bottom: 32px;
+}
+
+.detail-image {
+    width: 230px;
+    max-width: 100%;
+    height: auto;
+    align-self: flex-start;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.detail-info h1 {
+    font-size: 2.1rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+}
+
+.detail-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px 16px;
+    padding: 12px 16px;
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    font-size: 0.94rem;
+}
+
+.detail-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.genre-tag {
+    padding: 4px 12px;
+    border-radius: 50px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.detail-summary {
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 0.97rem;
+}
+
+.detail-info > button {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+/* ---- Sección de episodios y progreso ---- */
+.episodes-section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+}
+
+.episodes-section h2 i {
+    color: var(--primary);
+    margin-right: 8px;
+}
+
+.progress-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+}
+
+.progress-info {
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 1rem;
+}
+
+.countdown {
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: #9c640c;
+    border: 1px solid var(--warning);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.progress-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.episodes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.season-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.season-title {
+    padding: 12px 18px;
+    background: var(--header-bg);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.episodes-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.episode-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.episode-item:last-child {
+    border-bottom: none;
+}
+
+.episode-item.is-watched {
+    background: #f8fcfb;
+}
+
+.episode-item.is-locked {
+    background: var(--bg-soft);
+}
+
+.episode-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.episode-code {
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.episode-date {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.episode-countdown {
+    padding: 2px 8px;
+    border-radius: 50px;
+    background: #fef5e7;
+    color: #9c640c;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.episode-body {
+    flex: 1;
+    min-width: 240px;
+}
+
+.episode-title {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.episode-summary {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.episode-spoiler-notice {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.episode-spoiler-notice i {
+    margin-right: 6px;
+}
+
+.btn-watched-upto {
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    white-space: nowrap;
+}
 
 /* =====================================================
    RESPONSIVE
 ===================================================== */
+@media (max-width: 860px) {
+    .series-page {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "sidebar"
+            "sort"
+            "grid"
+            "more";
+    }
+
+    .filter-section {
+        position: static;
+    }
+
+    .detail-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .detail-image {
+        width: 200px;
+    }
+
+    .detail-info {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .auth-container--wide .auth-form {
+        grid-template-columns: 1fr;
+    }
+
+    .following-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .following-actions,
+    .following-actions button {
+        width: 100%;
+    }
+
+    .progress-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
