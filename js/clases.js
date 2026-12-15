@@ -591,7 +591,7 @@ class User {
     username,
     password,
     following = null,
-  }) 
+  } = {}) 
   {
     if (!isNonEmptyString(username)) {
       console.warn('User: el nombre de usuario debe ser un texto no vacío.');
