@@ -30,22 +30,22 @@ const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !=
 function findEpisodeByNumber(episodes, season, number, index = 0) {
   // Solo validamos en la llamada inicial: en las recursivas los parámetros
   // son los mismos y repetir la comprobación sería trabajo inútil.
-  if (index === 0
-    && (!Array.isArray(episodes) || !isPositiveInteger(season) || !isPositiveInteger(number))) {
-    console.warn('findEpisodeByNumber: se esperaba un array de episodios y temporada/número enteros positivos.');
-    return null;
-  }
+    if (index === 0
+      && (!Array.isArray(episodes) || !isPositiveInteger(season) || !isPositiveInteger(number))) {
+      console.warn('findEpisodeByNumber: se esperaba un array de episodios y temporada/número enteros positivos.');
+      return null;
+    }
 
-  if (index >= episodes.length) return null;
+    if (index >= episodes.length) return null;
 
-  const episode = episodes[index];
-  if (episode.season === season && episode.number === number) return episode;
+    const episode = episodes[index];
+    if (episode.season === season && episode.number === number) return episode;
 
   // Como los episodios están ordenados, si ya hemos pasado a una temporada
   // posterior el episodio no existe y no hace falta seguir recorriendo.
-  if (episode.season > season) return null;
+    if (episode.season > season) return null;
 
-  return findEpisodeByNumber(episodes, season, number, index + 1);
+    return findEpisodeByNumber(episodes, season, number, index + 1);
 }
 
 /**
@@ -181,21 +181,24 @@ function formatRelative(days) {
  * @returns {Object[]}
  */
 function sortByNextAiring(showList, today = new Date()) {
-    const entries = showList instanceof ShowList ? showList.entries : [...showList];
+  if (!(showList instanceof ShowList)) {
+    console.warn('sortByNextAiring: se esperaba un objeto de la clase ShowList.');
+    return [];
+  }
 
-    return entries.sort((a, b) => {
-        const nextA = getNextPendingEpisode(a.show, a.progress);
-        const nextB = getNextPendingEpisode(b.show, b.progress);
+  return showList.entries.sort((a, b) => {
+    const nextA = getNextPendingEpisode(a.show, a.progress);
+    const nextB = getNextPendingEpisode(b.show, b.progress);
 
-        const daysA = nextA?.airdate ? daysUntil(nextA.airdate, today) : null;
-        const daysB = nextB?.airdate ? daysUntil(nextB.airdate, today) : null;
+    const daysA = nextA?.airdate ? daysUntil(nextA.airdate, today) : null;
+    const daysB = nextB?.airdate ? daysUntil(nextB.airdate, today) : null;
 
-        if (daysA === null && daysB === null) return 0;
-        if (daysA === null) return 1;
-        if (daysB === null) return -1;
+    if (daysA === null && daysB === null) return 0;
+    if (daysA === null) return 1;
+    if (daysB === null) return -1;
 
-        return daysA - daysB;
-    });
+    return daysA - daysB;
+  });
 }
 
 /* Añadid las funciones que consideréis necesarias */
