@@ -41,8 +41,8 @@ function updateMenu() {
         mainMenu.hidden = false;
     }
     if (userNameEl) {
-        // Muestra el nombre real si existe, o el username como respaldo
-        userNameEl.textContent = userData?.name || username;
+        // Muestra el nombre de usuario de acceso (username), tal como pide el enunciado
+        userNameEl.textContent = username;
     }
     if (followingCountEl) {
         const count = Array.isArray(userData?.following) ? userData.following.length : 0;
