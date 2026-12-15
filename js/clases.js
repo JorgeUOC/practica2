@@ -566,17 +566,17 @@ class User {
     // Datos del formulario de registro: name, surname, address, city,
     // postalCode, email, username y password.
     // Lista de seguimiento: following (objeto ShowList).
-  /*
-    @param {Object}   data
-    @param {string}   data.name   
-    @param {string}   data.surname
-    @param {string}   data.address
-    @param {string}   data.city
-    @param {string}   data.postalCode
-    @param {string}   data.email
-    @param {string}   data.username
-    @param {string}   data.password
-    @param {ShowList} [data.following]
+  /** 
+   * @param {Object}   data
+   * @param {string}   data.name   
+   * @param {string}   data.surname
+   * @param {string}   data.address
+   * @param {string}   data.city
+   * @param {string}   data.postalCode
+   * @param {string}   data.email
+   * @param {string}   data.username
+   * @param {string}   data.password
+   * @param {ShowList} [data.following]
   */
 
 
@@ -593,10 +593,18 @@ class User {
     following = null,
   }) 
   {
+    if (!isNonEmptyString(username)) {
+      console.warn('User: el nombre de usuario debe ser un texto no vacío.');
+    }
+    if (!isNonEmptyString(password)) {
+      console.warn('User: la contraseña debe ser un texto no vacío.');
+    }
     this.name = name;
     this.surname = surname;
-    this.address = address;this.city = city;
-    this.postalCode = postalCode;this.email = email;
+    this.address = address;
+    this.city = city;
+    this.postalCode = postalCode;
+    this.email = email;
     this.username = username;
     this.password = password;
     this.following = following instanceof ShowList ? following : new ShowList();
