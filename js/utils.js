@@ -5,6 +5,7 @@
  * vuestras y adaptarlas) y las funciones nuevas de la PRA2.
  */
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 // Number.isInteger ya devuelve false para cualquier valor que no sea un número,
 // así que no hace falta comprobar el tipo por separado.
