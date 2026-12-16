@@ -136,7 +136,7 @@ class Show {
    * @returns {Object[]}
    */
 
-    static adaptEpisodesFromApi(rawEpisodes = []) {
+  static adaptEpisodesFromApi(rawEpisodes = []) {
     if (!Array.isArray(rawEpisodes)) return [];
 
     return rawEpisodes.map((ep) => ({

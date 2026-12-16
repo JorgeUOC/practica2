@@ -128,7 +128,7 @@ function getNextPendingEpisode(show, progress) {
  * @returns {boolean}
  */
 function isEpisodeAired(episode, today = new Date()) {
-      if (!episode || !episode.airdate) return false;
+  if (!episode || !episode.airdate) return false;
   const diff = daysUntil(episode.airdate, today);
   return diff !== null && diff <= 0;
 }
@@ -143,8 +143,8 @@ function isEpisodeAired(episode, today = new Date()) {
  */
 function stripHtml(html) {
     if (!html || typeof html !== 'string') return '';
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        return (doc.body.textContent || '').trim();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return (doc.body.textContent || '').trim();
 }
 
 /**
