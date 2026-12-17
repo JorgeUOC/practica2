@@ -32,25 +32,11 @@ function getStoredUsers() {
  */
 function authenticateUser(username, password) {
     const users = getStoredUsers();
-    return users.find(
-        (user) => user.username === username && user.password === password
-    );
+    return users.find((user) => user.username === username && user.password === password);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-
     // Si ya hay una sesión iniciada, redirigimos al índice de series (series.html)
-    //...
-
-    // Botón "Aceptar" (#loginButton): comprobamos usuario y contraseña con los
-    // datos guardados en localStorage. Si son correctos, guardamos la sesión y
-    // vamos al índice; si no, avisamos con un alert.
-    //...
-
-    // Botón "Nuevo usuario" (#newUserButton): vamos a la página de registro
-    //...
-
-      // 1. Si ya hay una sesión iniciada, redirigimos al índice de series (series.html)
     const currentSession = localStorage.getItem(STORAGE_KEYS.session);
     if (isNonEmptyString(currentSession)) {
         window.location.href = 'series.html';
@@ -62,6 +48,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const passwordInput = document.getElementById('password');
     const loginButton = document.getElementById('loginButton');
     const newUserButton = document.getElementById('newUserButton');
+
+    // Botón "Aceptar" (#loginButton): comprobamos usuario y contraseña con los
+    // datos guardados en localStorage. Si son correctos, guardamos la sesión y
+    // vamos al índice; si no, avisamos con un alert.
+    //...
+
+    // Botón "Nuevo usuario" (#newUserButton): vamos a la página de registro
+    //...
+
+
 
   // Función de inicio de sesión compartida para clic en botón o tecla Enter
     const handleLogin = () => {
