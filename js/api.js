@@ -64,28 +64,26 @@ async function fetchWithRetry(url, retriesLeft = API_MAX_RETRIES) {
  * @returns {Promise<Show[]>}
  */
 async function loadCatalog() {
-    const cachedRaw = localStorage.getItem(STORAGE_KEYS.catalog);
+    const localCatalog = localStorage.getItem(STORAGE_KEYS.catalog);
 
-  if (cachedRaw) {
-    try {
-      const parsedList = JSON.parse(cachedRaw);
-      if (Array.isArray(parsedList)) {
-        return parsedList.map((item) => Show.fromJSON(item));
-      }
-    } catch (error) {
-        console.warn('Catálogo en localStorage inválido, se vuelve a descargar.', error);
+    if (localCatalog) {
+        try {
+            const parsedCatalog = JSON.parse(localCatalog);
+            if (Array.isArray(parsedCatalog)) {
+                return parsedCatalog.map((item) => Show.fromJSON(item));
+            }
+        }catch(error){
+            console.warn('Catálogo inválido, se vuelve a descargar.', error);
+        }
     }
-  }
 
-  const rawShows = await fetchWithRetry(`${API_BASE}/shows?page=${CATALOG_PAGE}`);
+    const rawShows = await fetchWithRetry(`${API_BASE}/shows?page=${CATALOG_PAGE}`);
 
-  const shows = rawShows
-    .slice(0, CATALOG_SIZE)
-    .map((rawShow) => Show.fromApi(rawShow));
+    const shows = rawShows.slice(0, CATALOG_SIZE).map((rawShow) => Show.fromApi(rawShow));
 
-  localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(shows));
+    localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(shows));
 
-  return shows;
+    return shows;
 }
 
 

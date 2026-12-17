@@ -222,6 +222,20 @@ function updateProgressBar(isFollowed, progress) {
     }
 }
 
+/* =====================================================
+   Progreso y episodios (con modo anti-spoiler)
+===================================================== */
+
+function renderProgressAndEpisodes() {
+    const entry = currentUser.following.findEntry(show.id);
+    const isFollowed = entry !== undefined;
+    const progress = entry ? entry.progress : null;
+
+    updateProgressBar(isFollowed, progress);
+    renderEpisodesBySeason(isFollowed, progress);
+}
+
+
 /**
  * Agrupa los episodios por temporada y los pinta aplicando el modo anti-spoiler.
  */
