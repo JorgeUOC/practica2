@@ -107,7 +107,7 @@ async function loadCatalog() {
  */
 async function loadEpisodes(show) {
     if (!(show instanceof Show)) {
-        console.warn('loadEpisodes: se esperaba un objeto de la clase Show.');
+        console.warn('No es un objeto de la clase Show.');
         return [];
     }
 
@@ -200,17 +200,16 @@ function saveEpisodesCache(cache) {
 }
 
 /**
- * Elimina de localStorage los episodios de series que ya no sigue ningún usuario.
- * Debe llamarse cada vez que un usuario deje de seguir una serie.
+ * Elimina de localStorage los episodios de series que ya no sigue nadie.
  */
 function cleanOrphanedEpisodes() {
     const cache = getEpisodesCache();
     let modified = false;
 
-    Object.keys(cache).forEach((showIdStr) => {
-        const showId = Number(showIdStr);
+    Object.keys(cache).forEach((showIdString) => {
+        const showId = Number(showIdString);
         if (!isShowFollowedByAnyUser(showId)) {
-            delete cache[showIdStr];
+            delete cache[showIdString];
             modified = true;
         }
     });

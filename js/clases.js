@@ -38,25 +38,7 @@ class Show {
   // la serie quede "sin valorar" en lugar de undefined.
   #rating = null;
 
-  /**
-   * Recibe un único objeto con los datos de la serie. Así, en la PRA2 bastará
-   * con adaptar la respuesta de la API a este formato para crear instancias.
-   *
-   * @param {Object}      data
-   * @param {number}      data.id          - Identificador único (entero positivo).
-   * @param {string}      data.name        - Título de la serie.
-   * @param {string}      data.summary     - Sinopsis en texto plano.
-   * @param {string}      data.premiered   - Fecha de estreno (aaaa-mm-dd).
-   * @param {string}      data.status      - Running, Ended o To Be Determined.
-   * @param {number|null} data.rating      - Valoración 0-10 o null.
-   * @param {string}      data.type        - Scripted, Reality, Documentary…
-   * @param {string[]}    data.genres      - Géneros.
-   * @param {Object|null} data.network     - Cadena { name, country } o null.
-   * @param {Object|null} data.webChannel  - Plataforma { name, country } o null.
-   * @param {string}      data.imageUrl    - URL de la imagen principal.
-   * @param {number}      data.weight      - Popularidad (mayor = más popular).
-   * @param {Object[]}    data.episodes    - Episodios ordenados por temporada y número.
-   */
+
   constructor({
     id,
     name,
@@ -169,21 +151,10 @@ class Show {
           code: channel.country.code,
           timezone: channel.country.timezone,
         }
-      : null,
-  };
-};
+        : null,
+    };
+    };
 
-   /* // Adaptar la lista de episodios
-    const adaptedEpisodes = Array.isArray(episodes)
-      ? episodes.map((ep) => ({
-          ...ep,
-          // Si airdate es "" o falsy, se convierte en null
-          airdate: ep.airdate && ep.airdate.trim() !== '' ? ep.airdate : null,
-          // Limpiar etiquetas HTML del resumen del episodio
-          summary: stripHtml(ep.summary),
-        }))
-      : [];
-*/
     // Construir el objeto limpio para pasárselo al constructor
     return new Show({
       id: data.id,
@@ -202,7 +173,7 @@ class Show {
     });
   }
 
-    /** Objeto plano con todos los datos que hay que guardar. */
+    /* Objeto plano con todos los datos que hay que guardar. */
     toJSON() {
       return {
         id: this.id,
@@ -243,7 +214,7 @@ class Progress {
    */
   constructor(showId) {
     this.showId = showId;
-    // 0 / 0 significa "sin empezar": ningún episodio real tiene temporada 0.
+    // 0 / 0 significa "sin empezar"
     this.currentSeason = 0;
     this.currentEpisode = 0;
   }
@@ -594,10 +565,10 @@ class User {
   } = {}) 
   {
     if (!isNonEmptyString(username)) {
-      console.warn('User: el nombre de usuario debe ser un texto no vacío.');
+      console.warn('el nombre de usuario no puede estar vacío.');
     }
     if (!isNonEmptyString(password)) {
-      console.warn('User: la contraseña debe ser un texto no vacío.');
+      console.warn('Debes poner una contraseña');
     }
     this.name = name;
     this.surname = surname;
