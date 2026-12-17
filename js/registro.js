@@ -56,7 +56,7 @@ function setFieldError(fieldId, message) {
  * @param {string} password
  * @returns {boolean}
  */
-function isStrongPassword(password) {
+function strongPassword(password) {
     if (typeof password !== 'string' || password.length < 8) return false;
     const hasLetter = /[a-zA-Z]/.test(password);
     const hasNumber = /\d/.test(password);
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
     // Contraseña
-        if (!isStrongPassword(password)) {
+        if (!strongPassword(password)) {
             setFieldError(
                 'password',
                 'Mínimo 8 caracteres, con al menos una letra, un número y un carácter especial.'
