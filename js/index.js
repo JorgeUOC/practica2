@@ -52,20 +52,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Botón "Aceptar" (#loginButton): comprobamos usuario y contraseña con los
     // datos guardados en localStorage. Si son correctos, guardamos la sesión y
     // vamos al índice; si no, avisamos con un alert.
-    //...
-
-    // Botón "Nuevo usuario" (#newUserButton): vamos a la página de registro
-    //...
-
-
-
-  // Función de inicio de sesión compartida para clic en botón o tecla Enter
+    // Función de inicio de sesión compartida para clic en botón o tecla Enter
     const handleLogin = () => {
         const username = usernameInput.value.trim();
         const password = passwordInput.value;
 
         if (!isNonEmptyString(username) || !isNonEmptyString(password)) {
-            alert('Por favor, introduce tu usuario y contraseña.');
+            alert('Por favor, introduce usuario y contraseña.');
             return;
         }
 
@@ -79,16 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-  // 2. Botón "Aceptar" (#loginButton)
     loginButton.addEventListener('click', handleLogin);
-
   // Permitir iniciar sesión pulsando Enter dentro del formulario
     loginForm.addEventListener('submit', (event) => {
         event.preventDefault();
         handleLogin();
     });
 
-  // 3. Botón "Nuevo usuario" (#newUserButton): vamos a la página de registro
+    // Botón "Nuevo usuario" (#newUserButton): vamos a la página de registro
     newUserButton.addEventListener('click', () => {
         window.location.href = 'registro.html';
     });
