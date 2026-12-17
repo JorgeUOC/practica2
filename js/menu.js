@@ -31,8 +31,8 @@ function updateMenu() {
     if (!isNonEmptyString(username)) return;
 
     const mainMenu = document.getElementById('mainMenu');
-    const userNameEl = document.getElementById('userName');
-    const followingCountEl = document.getElementById('followingCount');
+    const user1 = document.getElementById('userName');
+    const followingCount1 = document.getElementById('followingCount');
 
     const users = getStoredUsers();
     const userData = users.find((u) => u.username === username);
@@ -40,13 +40,13 @@ function updateMenu() {
     if (mainMenu) {
         mainMenu.hidden = false;
     }
-    if (userNameEl) {
-        // Muestra el nombre de usuario de acceso (username), tal como pide el enunciado
-        userNameEl.textContent = username;
+    if (user1) {
+        // Muestra el nombre de usuario de acceso (username)
+        user1.textContent = username;
     }
-    if (followingCountEl) {
+    if (followingCount1) {
         const count = Array.isArray(userData?.following) ? userData.following.length : 0;
-        followingCountEl.textContent = count;
+        followingCount1.textContent = count;
     }
 }
 
@@ -106,7 +106,7 @@ function loadCurrentUser(getShowById) {
  */
 function saveCurrentUser(updatedUser) {
     if (!(updatedUser instanceof User)) {
-        console.warn('saveCurrentUser: se esperaba una instancia de User.');
+        console.warn('la instanciadebe ser de User.');
         return;
     }
 
