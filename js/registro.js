@@ -34,15 +34,15 @@ function getStoredUsers() {
  * @param {string} fieldId - ID del input/select (ej. 'name').
  * @param {string} message - Texto del error (vacío '' para limpiar).
  */
-function setFieldError(fieldId, message) {
-    const errorEl = document.getElementById(`${fieldId}Error`);
-    const inputEl = document.getElementById(fieldId);
+function fieldError(fieldId, message) {
+    const error = document.getElementById(`${fieldId}Error`);
+    const fieldInput = document.getElementById(fieldId);
 
-    if (errorEl) {
-        errorEl.textContent = message;
+    if (error) {
+        error.textContent = message;
     }
-    if (inputEl) {
-        inputEl.classList.toggle('input-error', message !== '');
+    if (fieldInput) {
+        fieldInput.classList.toggle('input-error', message !== '');
     }
 }
 
@@ -116,8 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const match = cities.find((item) => item.name === selectedCity);
         if (match) {
             postalCodeInput.value = match.postalCode;
-            setFieldError('city', '');
-            setFieldError('postalCode', '');
+            fieldError('city', '');
+            fieldError('postalCode', '');
         }
     });
 
@@ -129,8 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (match) {
             citySelect.value = match.name;
-            setFieldError('city', '');
-            setFieldError('postalCode', '');
+            fieldError('city', '');
+            fieldError('postalCode', '');
         }
     });
 
@@ -167,55 +167,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Nombre
         if (!isNonEmptyString(name)) {
-            setFieldError('name', 'El nombre no puede estar vacío.');
+            fieldError('name', 'El nombre no puede estar vacío.');
             isValid = false;
         } else {
-            setFieldError('name', '');
+            fieldError('name', '');
         }
 
     // Apellidos
         if (!isNonEmptyString(surname)) {
-            setFieldError('surname', 'Los apellidos no pueden estar vacíos.');
+            fieldError('surname', 'Los apellidos no pueden estar vacíos.');
             isValid = false;
         } else {
-            setFieldError('surname', '');
+            fieldError('surname', '');
         }
 
     // Dirección
         if (!isNonEmptyString(address)) {
-            setFieldError('address', 'La dirección no puede estar vacía.');
+            fieldError('address', 'La dirección no puede estar vacía.');
             isValid = false;
         } else {
-            setFieldError('address', '');
+            fieldError('address', '');
         }
 
     // Población
         const cityExists = cities.some((item) => item.name === city);
         if (!cityExists) {
-            setFieldError('city', 'Selecciona una población válida.');
+            fieldError('city', 'Selecciona una población válida.');
             isValid = false;
         } else {
-            setFieldError('city', '');
+            fieldError('city', '');
         }
 
     // Código postal (debe existir en datos.js y corresponder a la población)
         const matchingCityByCode = cities.find((item) => item.postalCode === postalCode);
         if (!isNonEmptyString(postalCode) || !matchingCityByCode) {
-            setFieldError('postalCode', 'Introduce un código postal válido de la lista.');
+            fieldError('postalCode', 'Introduce un código postal válido de la lista.');
             isValid = false;
         } else if (cityExists && !cities.some((item) => item.name === city && item.postalCode === postalCode)) {
-            setFieldError('postalCode', 'El código postal no corresponde con la población seleccionada.');
+            fieldError('postalCode', 'El código postal no corresponde con la población seleccionada.');
             isValid = false;
         } else {
-            setFieldError('postalCode', '');
+            fieldError('postalCode', '');
         }
 
     // Email
         if (!EMAIL_PATTERN.test(email)) {
-            setFieldError('email', 'Introduce un correo electrónico válido (ejemplo@dominio.com).');
+            fieldError('email', 'Introduce un correo electrónico válido (ejemplo@dominio.com).');
             isValid = false;
         } else {
-            setFieldError('email', '');
+            fieldError('email', '');
         }
 
     // Usuario (no vacío ni repetido)
@@ -225,24 +225,24 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         if (!isNonEmptyString(username)) {
-            setFieldError('username', 'El nombre de usuario no puede estar vacío.');
+            fieldError('username', 'El nombre de usuario no puede estar vacío.');
             isValid = false;
         } else if (isUsernameTaken) {
-            setFieldError('username', 'Este nombre de usuario ya está registrado.');
+            fieldError('username', 'Este nombre de usuario ya está registrado.');
             isValid = false;
         } else {
-            setFieldError('username', '');
+            fieldError('username', '');
         }
 
     // Contraseña
         if (!strongPassword(password)) {
-            setFieldError(
+            fieldError(
                 'password',
                 'Mínimo 8 caracteres, con al menos una letra, un número y un carácter especial.'
             );
             isValid = false;
         } else {
-            setFieldError('password', '');
+            fieldError('password', '');
         }
 
         if (!isValid) return;
