@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Botón "Guardar" (#saveButton): validamos todos los campos. Si son
     // correctos, guardamos el usuario en localStorage y volvemos al login.
-    const handleRegister = () => {
+    const registry = () => {
         let isValid = true;
 
         const name = nameInput.value.trim();
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const username = usernameInput.value.trim();
         const password = passwordInput.value;
 
-    // Nombre
+    // Comprobacion datos correctos
         if (!isNonEmptyString(name)) {
             fieldError('name', 'El nombre no puede estar vacío.');
             isValid = false;
@@ -168,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fieldError('name', '');
         }
 
-    // Apellidos
         if (!isNonEmptyString(surname)) {
             fieldError('surname', 'Los apellidos no pueden estar vacíos.');
             isValid = false;
@@ -176,7 +175,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fieldError('surname', '');
         }
 
-    // Dirección
         if (!isNonEmptyString(address)) {
             fieldError('address', 'La dirección no puede estar vacía.');
             isValid = false;
@@ -184,7 +182,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fieldError('address', '');
         }
 
-    // Población
         const cityExists = cities.some((item) => item.name === city);
         if (!cityExists) {
             fieldError('city', 'Selecciona una población válida.');
@@ -205,7 +202,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fieldError('postalCode', '');
         }
 
-    // Email
         if (!EMAIL_PATTERN.test(email)) {
             fieldError('email', 'Introduce un correo electrónico válido (ejemplo@dominio.com).');
             isValid = false;
@@ -218,7 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const isUsernameTaken = existingUsers.some(
             (user) => user.username.toLowerCase() === username.toLowerCase()
         );
-
         if (!isNonEmptyString(username)) {
             fieldError('username', 'El nombre de usuario no puede estar vacío.');
             isValid = false;
@@ -229,7 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fieldError('username', '');
         }
 
-    // Contraseña
         if (!strongPassword(password)) {
             fieldError(
                 'password',
@@ -260,14 +254,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = 'index.html';
     };
 
-    saveButton.addEventListener('click', handleRegister);
+    saveButton.addEventListener('click', registry);
 
     registerForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        handleRegister();
+        registry();
     });
 
-  // 6. Botón "Volver al login" (#backToLoginButton)
+  // Botón "Volver al login" (#backToLoginButton)
     backToLoginButton.addEventListener('click', () => {
         window.location.href = 'index.html';
     });
