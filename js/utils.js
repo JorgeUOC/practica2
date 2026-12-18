@@ -144,6 +144,7 @@ function isEpisodeAired(episode, today = new Date()) {
  */
 function stripHtml(html) {
     if (!html || typeof html !== 'string') return '';
+    //DOMParser.parseFronString convierte una cadena de texto con código HTML, XML o SVG en un objeto Document real
     const doc = new DOMParser().parseFromString(html, 'text/html');
     return (doc.body.textContent || '').trim();
 }
@@ -183,7 +184,7 @@ function formatRelative(days) {
  */
 function sortByNextAiring(showList, today = new Date()) {
   if (!(showList instanceof ShowList)) {
-    console.warn('sortByNextAiring: se esperaba un objeto de la clase ShowList.');
+    console.warn('debería ser un objeto de la clase ShowList.');
     return [];
   }
 
@@ -191,14 +192,14 @@ function sortByNextAiring(showList, today = new Date()) {
     const nextA = getNextPendingEpisode(a.show, a.progress);
     const nextB = getNextPendingEpisode(b.show, b.progress);
 
-    const daysA = nextA?.airdate ? daysUntil(nextA.airdate, today) : null;
-    const daysB = nextB?.airdate ? daysUntil(nextB.airdate, today) : null;
+    const nextDaysA = nextA?.airdate ? daysUntil(nextA.airdate, today) : null;
+    const nextDaysB = nextB?.airdate ? daysUntil(nextB.airdate, today) : null;
 
-    if (daysA === null && daysB === null) return 0;
-    if (daysA === null) return 1;
-    if (daysB === null) return -1;
+    if (nextDaysA === null && nextDaysB === null) return 0;
+    if (nextDaysA === null) return 1;
+    if (nextDaysB === null) return -1;
 
-    return daysA - daysB;
+    return nextDaysA - nextDaysB;
   });
 }
 
@@ -211,6 +212,7 @@ function sortByNextAiring(showList, today = new Date()) {
  * @param {Show} show
  * @returns {Object|null}
  */
+// de la PRA1
 const getShowInfo = (show) => {
   if (!(show instanceof Show)) {
     console.warn('getShowInfo: se esperaba un objeto de la clase Show.');
@@ -257,6 +259,7 @@ const getShowInfo = (show) => {
  * @param {string} platformName
  * @returns {{platform: string, count: number, shows: string[], averageRating: number|null}|null}
  */
+// de la PRA1
 const getShowsByPlatform = (shows, platformName) => {
   if (!Array.isArray(shows) || !isNonEmptyString(platformName)) {
     console.warn('getShowsByPlatform: se esperaba un array de series y un nombre de plataforma.');
