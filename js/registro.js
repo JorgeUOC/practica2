@@ -67,14 +67,13 @@ function strongPassword(password) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-// Botón "Volver al login" (#backToLoginButton)
-
 // Si ya hay sesión iniciada, redirigimos al índice de series
     if (isNonEmptyString(localStorage.getItem(STORAGE_KEYS.session))) {
         window.location.href = 'series.html';
         return;
     }
 
+// Botón "Volver al login" (#backToLoginButton)
     const registerForm = document.getElementById('registerForm');
     const nameInput = document.getElementById('name');
     const surnameInput = document.getElementById('surname');
@@ -87,17 +86,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const saveButton = document.getElementById('saveButton');
     const backToLoginButton = document.getElementById('backToLoginButton');
 
-    // Generamos las opciones del desplegable de poblaciones (#city)
-    // a partir del array `cities` de datos.js
+// Generamos las opciones del desplegable de poblaciones (#city)
+// a partir del array `cities` de datos.js
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
     defaultOption.textContent = '-- Selecciona una población --';
     citySelect.appendChild(defaultOption);
 
-    const addedCityNames = new Set();
+    const citiesList = new Set();
     cities.forEach(({ name }) => {
-        if (!addedCityNames.has(name)) {
-            addedCityNames.add(name);
+        if (!citiesList.has(name)) {
+            citiesList.add(name);
             const option = document.createElement('option');
             option.value = name;
             option.textContent = name;
@@ -138,21 +137,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let previousEmailValue = '';
     emailInput.addEventListener('input', () => {
         const currentValue = emailInput.value;
-        const justTypedAt = currentValue.length > previousEmailValue.length &&
-                            currentValue.endsWith('@') &&
-                            currentValue.indexOf('@') === currentValue.length - 1;
+        const typed = currentValue.length > previousEmailValue.length && currentValue.endsWith('@') && currentValue.indexOf('@') === currentValue.length - 1;
 
-        if (justTypedAt) {
+        if (typed) {
             emailInput.value = `${currentValue}uoc.edu`;
         }
 
         previousEmailValue = emailInput.value;
-  });
+    });
 
     // Botón "Guardar" (#saveButton): validamos todos los campos. Si son
     // correctos, guardamos el usuario en localStorage y volvemos al login.
-    //...
-
     const handleRegister = () => {
         let isValid = true;
 
